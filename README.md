@@ -7,8 +7,8 @@
 
 ## スタック
 
-- Frontend: React 19 + TypeScript + Vite 8 + Tailwind CSS v4 + Framer Motion + Leaflet（react-leaflet、地図タイルは CARTO `dark_nolabels`。無料キー `VITE_CARTO_KEY` が必要）
-- 状態管理: TanStack Query v5（サーバー状態）+ Zustand（UI 状態）
+- Frontend: React + TypeScript + Vite + Tailwind CSS + Framer Motion + Leaflet（react-leaflet、地図タイルは CARTO `dark_nolabels`。無料キー `VITE_CARTO_KEY` が必要）
+- 状態管理: TanStack Query（サーバー状態）+ Zustand（UI 状態）
 - API Client: Hono RPC（型安全な `hc<AppType>()`）
 - Worker: Hono on Cloudflare Workers + Drizzle ORM + toucan-js（Sentry）
 - DB: Cloudflare D1（`daily_news` / `news_articles`）
@@ -62,6 +62,7 @@ Worker の CORS は `worldpulse.pages.dev` のみ許可なので、ローカル�
 | 名前 | 置き場所 | 用途 |
 |---|---|---|
 | `GEMINI_API_KEY` | Worker secret | 記事の選定・翻訳 |
+| `GEMINI_RELAY` | `worker/wrangler.toml` の `[[services]]`（Service binding、`gemini-relay` Worker） | Gemini 呼び出しの中継。Worker の実行拠点によっては Gemini が 400「User location is not supported」を返すため、米国から呼ぶ中継を通す |
 | `TRIGGER_SECRET` | Worker secret | `/api/trigger` / `/api/_sentry-test` の認証 |
 | `OBS` | `worker/wrangler.toml` の `[[services]]`（Service binding） | cron の異常（RSS 0 件 / Gemini 選定 0 件 / 例外）を observability-tail Worker の `POST /obs-notify` に送る。同じアカウントの Worker 同士は workers.dev の URL に fetch できない（error 1042）ので binding で呼ぶ |
 | `OBS_WEBHOOK_SECRET` | Worker secret（任意）と GitHub secret | `/obs-notify` の `X-Webhook-Secret`。observability-tail の `WEBHOOK_SECRET` と同じ値。未設定なら通知を送らない（Worker の cron・デプロイ失敗の通知とも） |
